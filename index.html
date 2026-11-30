@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Niv Fitness — v35 Missed Workout Fix</title>
+<title>Niv Fitness — v36 Partial Workout</title>
 <meta name="theme-color" content="#2b7655">
 <meta name="niv-build" content="v25-20261023-nutrition">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,7 +85,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
 #niv-v2-back:focus-visible{outline:3px solid #f3c74a;outline-offset:3px}
 </style></head>
 <body>
-<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 22.11.2026 • v35 • כפתור אימון שלא בוצע</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 30.11.2026 • v36 • אימון חלקי</div>
 <header><div class="wrap">
 <div class="eyebrow">NIV FITNESS • WEEK 1</div>
 <div class="title">שבוע 1 — מתחילים חזק, אבל חכם</div>
@@ -1582,62 +1582,102 @@ const select=document.getElementById('ff-week');select?.addEventListener('change
 decorate();
 })();
 </script>
-<style id="niv-missed-v2-style">
-.niv-missed-box{margin:12px 0 0;padding:9px 12px;border:1px solid #e2e3e2;border-radius:12px;background:#fafafa;color:#656b69;font-size:12px}
-.niv-missed-btn{background:transparent;border:1px solid #d8d9d9;border-radius:9px;color:#69706d;padding:7px 10px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
-.niv-missed-box.is-missed{background:#fff2f0;border-color:#f1d3ce;color:#8d4135}.niv-missed-box.is-missed .niv-missed-btn{background:white;color:#8d4135;border-color:#e8c5be}
-.niv-missed-status{margin-inline-start:7px}.niv-adherence{margin:12px 0;padding:13px;border-radius:13px;background:#eef6f0;border:1px solid #cfe7d7;line-height:1.7;font-size:14px}
+<style id="niv-missed-v3-style">
+.niv-missed-box{margin:12px 0 0;padding:11px 12px;border:1px solid #e2e3e2;border-radius:12px;background:#fafafa;color:#656b69;font-size:12px}
+.niv-missed-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.niv-missed-btn,.niv-partial-btn{background:#fff;border:1px solid #d8d9d9;border-radius:9px;color:#69706d;padding:9px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.niv-partial-btn{background:#fff6e7;border-color:#eccd9c;color:#945b14}
+.niv-missed-box.is-missed{background:#fff2f0;border-color:#f1d3ce;color:#8d4135}.niv-missed-box.is-missed .niv-missed-btn{color:#8d4135;border-color:#e8c5be}
+.niv-missed-box.is-partial{background:#fff8ec;border-color:#f0d8af;color:#815414}
+.niv-missed-status{display:block;margin-top:8px;line-height:1.5}
+.niv-adherence{margin:12px 0;padding:13px;border-radius:13px;background:#eef6f0;border:1px solid #cfe7d7;line-height:1.7;font-size:14px}
+.niv-partial-detail{margin-top:7px;font-size:12px}
 </style>
-<script id="niv-missed-v2">
+<script id="niv-missed-v3">
 (()=>{'use strict';
-const KEY='nivFitnessMissedSessionsV1',DAY='nivFitnessDailyV14:',CHECKS=['nivFitness52ChecksV1','nivFitnessFutureChecksV1'];
+const MISSED='nivFitnessMissedSessionsV1',PARTIAL='nivFitnessPartialSessionsV1',DAY='nivFitnessDailyV14:',CHECKS=['nivFitness52ChecksV1','nivFitnessFutureChecksV1'];
 const get=(key,def={})=>{try{return JSON.parse(localStorage.getItem(key)||'null')??def}catch(e){return def}};
 const set=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const weekDate=(w,d)=>{const dt=new Date(2026,9,11,12);dt.setDate(dt.getDate()+7*(w-1)+d);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const kind=(w,d)=>window.nivGetPlannedSession?.(w,d)?.[2]||'';
-const completed=(w,d)=>{
- const date=weekDate(w,d),logs=get('nivFitnessSessionLogsV1');if(logs[date])return true;
- const prefix=w+'-'+d+'-';
- for(const key of CHECKS){const checks=get(key);if(Object.entries(checks).some(([id,done])=>id.startsWith(prefix)&&done&& !/sauna/.test(id)))return true}
- const daily=get(DAY+date);return Object.values(daily.completed||{}).some(x=>x&&Object.values(x).some(Boolean));
-};
-const getMissed=()=>get(KEY);
-function mark(w,d,value){
- const date=weekDate(w,d),all=getMissed();
- if(value){if(completed(w,d)){alert('כבר קיים דיווח על אימון שבוצע ביום הזה. כדי למנוע סתירה, בטל קודם את סימון הביצוע אם הוא שגוי.');return}
-  if(!confirm('לסמן את האימון של '+date+' כלא בוצע? ניתן לבטל את הסימון בהמשך.'))return;
-  all[date]={week:w,day:d,missed:true,recordedAt:new Date().toISOString()};
-  const daily=get(DAY+date);daily.missedWorkout=true;set(DAY+date,daily);
- }else{delete all[date];const daily=get(DAY+date);delete daily.missedWorkout;set(DAY+date,daily)}
- set(KEY,all);decorate();
+const session=(w,d)=>window.nivGetPlannedSession?.(w,d);
+const kind=(w,d)=>session(w,d)?.[2]||'';
+const nameOf=step=>{const keys=Object.keys(window.exerciseGuides||{});return keys.sort((a,b)=>b.length-a.length).find(n=>String(step).startsWith(n+' —')||String(step).startsWith(n+' -'))||null};
+// Treat equipment exercises as the strength-work denominator; warmup, cooldown and optional sauna are excluded.
+function progress(w,d){
+ const s=session(w,d),date=weekDate(w,d);if(!s)return {done:0,total:0,pct:0,remaining:[]};
+ const steps=s[1]||[],strength=kind(w,d)==='כוח';let indices=[];
+ if(strength){indices=steps.map((txt,j)=>({txt,j})).filter(x=>nameOf(x.txt));
+  // Also count custom strength exercises with sets, but never instructions, warmup/cooldown or sauna.
+  if(!indices.length)indices=steps.map((txt,j)=>({txt,j})).filter(x=>/\d+\s*[×x]\s*\d+/.test(x.txt)&&!/סאונה|חימום|שחרור/.test(x.txt));
+ }else indices=steps.map((txt,j)=>({txt,j})).filter(x=>!/סאונה|הנחיות|טיפים/.test(x.txt));
+ const a=get(CHECKS[0]),b=get(CHECKS[1]);const checks={...b,...a};
+ const doneItems=indices.filter(x=>!!checks[`${w}-${d}-${x.j}`]);
+ return {done:doneItems.length,total:indices.length,pct:indices.length?Math.round(doneItems.length/indices.length*100):0,remaining:indices.filter(x=>!checks[`${w}-${d}-${x.j}`]).map(x=>x.txt)};
 }
-function decorate(){
- const root=document.getElementById('ff-content'),sel=document.getElementById('ff-week');if(!root||!sel)return;
- const w=Number(sel.value||0),all=getMissed(),cards=[...root.querySelectorAll('.ff-card')];
+function hasWork(w,d){const date=weekDate(w,d),logs=get('nivFitnessSessionLogsV1');if(logs[date])return true;
+ const prefix=w+'-'+d+'-';for(const k of CHECKS){if(Object.entries(get(k)).some(([id,v])=>id.startsWith(prefix)&&v&&!/sauna/.test(id)))return true}
+ const daily=get(DAY+date);return Object.values(daily.completed||{}).some(x=>x&&typeof x==='object'&&Object.values(x).some(Boolean));
+}
+function full(w,d){const date=weekDate(w,d),s=session(w,d);if(!s)return false;
+ const saved=get(PARTIAL);if(saved[date])return false;
+ if(kind(w,d)==='כוח'){const p=progress(w,d);return p.total>0&&p.done===p.total}
+ return hasWork(w,d);
+}
+function markMissed(w,d,value){const date=weekDate(w,d),all=get(MISSED),partial=get(PARTIAL);
+ if(value){if(hasWork(w,d)||partial[date]){alert('כבר קיימים סימוני ביצוע או אימון חלקי ביום הזה. אין לסמן אימון שבוצע כאימון שהוחמץ.');return}
+  if(!confirm('לסמן את האימון של '+date+' כלא בוצע? אפשר לבטל בהמשך.'))return;
+  all[date]={week:w,day:d,missed:true,recordedAt:new Date().toISOString()};const daily=get(DAY+date);daily.missedWorkout=true;set(DAY+date,daily);
+ }else{delete all[date];const daily=get(DAY+date);delete daily.missedWorkout;set(DAY+date,daily)}
+ set(MISSED,all);decorate();
+}
+function markPartial(w,d){const date=weekDate(w,d),saved=get(PARTIAL),p=progress(w,d),type=kind(w,d);
+ if(saved[date]){if(!confirm('לבטל את סטטוס ״בוצע חלקית״? סימוני התרגילים והנקודות יישארו ללא שינוי.'))return;delete saved[date];set(PARTIAL,saved);decorate();return}
+ if(date>today()){alert('אי אפשר לסיים אימון עתידי.');return}
+ if(get(MISSED)[date]){alert('האימון מסומן כהוחמץ. בטל קודם את סימון ההחמצה.');return}
+ if(!hasWork(w,d)){alert('סמן תחילה את התרגילים שביצעת בפועל.');return}
+ if(type==='כוח'&&p.total&&p.done===p.total){alert('כל תרגילי הכוח כבר סומנו — האימון הושלם ואין צורך בסימון חלקי.');return}
+ const promptText=type==='כוח'&&p.total?`סיימת ${p.done} מתוך ${p.total} תרגילי כוח (${p.pct}%).`: 'יישמרו כל הפעולות שסימנת.';
+ if(!confirm(`🟠 סיום האימון מוקדם\n${promptText}\nכל הסימונים והנקודות שכבר צברת יישמרו. לסמן כאימון חלקי?`))return;
+ saved[date]={week:w,day:d,status:'partial',reason:'סיימתי מוקדם',recordedAt:new Date().toISOString(),atSave:{done:p.done,total:p.total}};
+ set(PARTIAL,saved);decorate();
+}
+function decorate(){const root=document.getElementById('ff-content'),sel=document.getElementById('ff-week');if(!root||!sel)return;
+ const w=Number(sel.value||0),missed=get(MISSED),partials=get(PARTIAL),cards=[...root.querySelectorAll('.ff-card')];
  for(const card of cards){const swap=card.querySelector('[data-swap-day]');if(!swap)continue;
- const d=Number(swap.dataset.swapDay),date=weekDate(w,d),type=kind(w,d);
- let box=card.querySelector('.niv-missed-box');
- if(type==='מנוחה'||type==='התאוששות'){box?.remove();continue}
- const tools=card.querySelector('.niv-day-tools');
+ const d=Number(swap.dataset.swapDay),date=weekDate(w,d),type=kind(w,d),tools=card.querySelector('.niv-day-tools');
+ let box=card.querySelector('.niv-missed-box');if(type==='מנוחה'||type==='התאוששות'){box?.remove();continue}
  const fallback=tools&&[...tools.querySelectorAll('.niv-tool-card')].find(x=>x.querySelector('[data-mode="short"]'));
  if(!fallback){box?.remove();continue}
- if(!box){box=document.createElement('div');box.className='niv-missed-box';const btn=document.createElement('button');btn.type='button';btn.className='niv-missed-btn';const label=document.createElement('span');label.className='niv-missed-status';box.append(btn,label);btn.addEventListener('click',()=>{const week=Number(document.getElementById('ff-week')?.value||1),day=Number(box.closest('.ff-card')?.querySelector('[data-swap-day]')?.dataset.swapDay);if(!Number.isInteger(day))return;const target=weekDate(week,day);if(target>today()){alert('אפשר לסמן אימון כלא בוצע רק בתאריך האימון או לאחריו.');return}mark(week,day,!getMissed()[target]);});}
+ if(!box){box=document.createElement('div');box.className='niv-missed-box';box.innerHTML='<div class="niv-missed-actions"><button type="button" class="niv-partial-btn"></button><button type="button" class="niv-missed-btn"></button></div><span class="niv-missed-status"></span><div class="niv-partial-detail"></div>';
+  box.querySelector('.niv-missed-btn').addEventListener('click',()=>{const wk=Number(document.getElementById('ff-week')?.value||1),day=Number(box.closest('.ff-card')?.querySelector('[data-swap-day]')?.dataset.swapDay);if(weekDate(wk,day)>today()){alert('ניתן לסמן רק ביום האימון או אחריו.');return}markMissed(wk,day,!get(MISSED)[weekDate(wk,day)])});
+  box.querySelector('.niv-partial-btn').addEventListener('click',()=>{const wk=Number(document.getElementById('ff-week')?.value||1),day=Number(box.closest('.ff-card')?.querySelector('[data-swap-day]')?.dataset.swapDay);markPartial(wk,day)});
+ }
  if(box.parentElement!==fallback)fallback.appendChild(box);
- const missed=!!all[date],btn=box.querySelector('button'),label=box.querySelector('.niv-missed-status');box.classList.toggle('is-missed',missed);
- const buttonText=missed?'↩️ בטל סימון החמצה':'😞 לא ביצעתי אימון',statusText=missed?'האימון הוחמץ • ללא נקודות':date>today()?'ניתן לסמן ביום האימון או אחריו':'סימון אם לא ביצעתי את האימון';if(btn.textContent!==buttonText)btn.textContent=buttonText;if(label.textContent!==statusText)label.textContent=statusText;
+ const isMissed=!!missed[date],isPartial=!!partials[date],p=progress(w,d);
+ box.classList.toggle('is-missed',isMissed);box.classList.toggle('is-partial',isPartial);
+ const pb=box.querySelector('.niv-partial-btn'),mb=box.querySelector('.niv-missed-btn'),status=box.querySelector('.niv-missed-status'),detail=box.querySelector('.niv-partial-detail');
+ const pt=isPartial?'↩️ בטל סימון אימון חלקי':'🟠 סיימתי את האימון מוקדם';if(pb.textContent!==pt)pb.textContent=pt;
+ const mt=isMissed?'↩️ בטל סימון החמצה':'😞 לא ביצעתי אימון';if(mb.textContent!==mt)mb.textContent=mt;
+ const st=isPartial?'🟠 בוצע חלקית — הנקודות על התרגילים שסומנו נשמרות.':isMissed?'🔴 האימון הוחמץ • ללא נקודות':date>today()?'אפשר לעדכן ביום האימון או לאחריו.':'אפשר לסיים אימון מוקדם ולשמור את ההתקדמות.';
+ if(status.textContent!==st)status.textContent=st;
+ const det=isPartial&&type==='כוח'&&p.total?`תרגילי כוח: ${p.done} מתוך ${p.total} (${p.pct}%). ${p.remaining.length?'נותרו: '+p.remaining.map(x=>x.split(' — ')[0]).join(', '):''}`:'';
+ if(detail.textContent!==det)detail.textContent=det;
  }
  let summary=root.querySelector('.niv-adherence');if(!summary){summary=document.createElement('div');summary.className='niv-adherence';root.querySelector('.ff-card')?.after(summary)}
- let scheduled=0,done=0,missedCount=0,open=0,rest=0;
- for(let d=0;d<7;d++){const type=kind(w,d),date=weekDate(w,d);if(!type)continue;if(type==='מנוחה'||type==='התאוששות'){rest++;continue}scheduled++;
-  if(completed(w,d))done++;else if(all[date])missedCount++;else if(date<=today())open++;
+ let scheduled=0,done=0,partialCount=0,missedCount=0,open=0,rest=0;
+ for(let d=0;d<7;d++){const type=kind(w,d),date=weekDate(w,d);if(!type)continue;
+  if(type==='מנוחה'||type==='התאוששות'){rest++;continue}scheduled++;
+  if(partials[date])partialCount++;else if(full(w,d))done++;else if(missed[date])missedCount++;else if(date<=today())open++;
  }
  const rate=scheduled?Math.round(done/scheduled*100):0;
- const summaryHTML='<b>📊 מעקב אימונים שבועי</b><br>'+done+' בוצעו • '+missedCount+' הוחמצו • '+open+' טרם דווחו • '+rest+' ימי מנוחה<br><b>התמדה: '+rate+'% ('+done+' מתוך '+scheduled+' אימונים מתוכננים)</b><div style="font-size:12px;color:#66766a">יום מנוחה אינו החמצה. אימון מזדמן נרשם בנפרד. החמצה לא מקדמת את רמת הקושי.</div>';if(summary.innerHTML!==summaryHTML)summary.innerHTML=summaryHTML;
+ const html='<b>📊 מעקב אימונים שבועי</b><br>'+done+' הושלמו • '+partialCount+' בוצעו חלקית • '+missedCount+' הוחמצו • '+open+' טרם דווחו • '+rest+' ימי מנוחה<br><b>אימונים שהושלמו: '+rate+'% ('+done+' מתוך '+scheduled+')</b><div style="font-size:12px;color:#66766a">אימון חלקי נספר בנפרד, בלי למחוק נקודות. שיעור ההשלמה אינו כולל אימונים חלקיים כאימונים מלאים. יום מנוחה ואימון מזדמן נרשמים בנפרד.</div>';
+ if(summary.innerHTML!==html)summary.innerHTML=html;
 }
 let busy=false;const observer=new MutationObserver(()=>{if(busy)return;busy=true;try{decorate()}finally{busy=false}});
-document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('ff-content');if(root){observer.observe(root,{childList:true,subtree:true});decorate();}document.getElementById('ff-week')?.addEventListener('change',()=>setTimeout(decorate,0));});
-window.nivMissedWorkoutSummary=()=>getMissed();
+document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('ff-content');if(root){observer.observe(root,{childList:true,subtree:true});decorate()}document.getElementById('ff-week')?.addEventListener('change',()=>setTimeout(decorate,0));});
+window.nivMissedWorkoutSummary=()=>get(MISSED);
+window.nivPartialWorkoutSummary=()=>get(PARTIAL);
 })();
 </script>
 </body></html>
