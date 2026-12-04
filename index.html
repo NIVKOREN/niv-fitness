@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Niv Fitness — v38 Balanced Strength</title>
+<title>Niv Fitness — v39 Balanced Strength + Current Weigh-In Date</title>
 <meta name="theme-color" content="#2b7655">
 <meta name="niv-build" content="v25-20261023-nutrition">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,7 +85,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
 #niv-v2-back:focus-visible{outline:3px solid #f3c74a;outline-offset:3px}
 </style></head>
 <body>
-<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 04.12.2026 • v38 • תוכנית כוח מאוזנת</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 04.12.2026 • v39 • תאריך שקילה עדכני</div>
 <header><div class="wrap">
 <div class="eyebrow">NIV FITNESS • WEEK 1</div>
 <div class="title">שבוע 1 — מתחילים חזק, אבל חכם</div>
@@ -465,7 +465,21 @@ $('weight-current').textContent=last.toFixed(1)+' ק״ג';$('weight-progress').t
 $('weight-history').innerHTML=a.length?'<b>היסטוריית שקילות</b>'+a.map(x=>'<div style="padding:7px 0;border-bottom:1px solid #ddd">'+x.date.split('-').reverse().join('.')+' — '+Number(x.weight).toFixed(1)+' ק״ג <button type="button" data-del="'+x.date+'">מחק</button></div>').join(''):'<span class="small">טרם נשמרו שקילות.</span>';
 $('weight-history').querySelectorAll('[data-del]').forEach(btn=>btn.onclick=()=>{if(confirm('למחוק את השקילה?')){localStorage.setItem(KEY,JSON.stringify(read().filter(x=>x.date!==btn.dataset.del)));draw()}});
 }
-$('weight-date').value='2026-10-16';$('weight-save').onclick=()=>{let date=$('weight-date').value,weight=Number($('weight-value').value);if(!date||!Number.isFinite(weight)||weight<30||weight>350){alert('יש להזין תאריך ומשקל תקין');return}let a=read().filter(x=>x.date!==date);a.push({date,weight});localStorage.setItem(KEY,JSON.stringify(a));$('weight-value').value='';draw()};draw();
+// Always default to the device's CURRENT LOCAL date, rather than the first weigh-in date.
+// Do not use toISOString(): UTC could produce yesterday/tomorrow around midnight in Israel.
+function localToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+const dateField=$('weight-date');
+let defaultDate=localToday();
+function refreshDefaultDate(){
+  const today=localToday();
+  // Respect an explicitly selected historical date while the user is editing.
+  if(document.activeElement!==dateField && (dateField.value==='' || dateField.value===defaultDate || dateField.value==='2026-10-16')) dateField.value=today;
+  defaultDate=today;
+}
+dateField.value=defaultDate;
+window.addEventListener('focus',refreshDefaultDate);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDefaultDate()});
+$('weight-save').onclick=()=>{let date=dateField.value,weight=Number($('weight-value').value);if(!date||!Number.isFinite(weight)||weight<30||weight>350){alert('יש להזין תאריך ומשקל תקין');return}let a=read().filter(x=>x.date!==date);a.push({date,weight});localStorage.setItem(KEY,JSON.stringify(a));$('weight-value').value='';dateField.value=localToday();defaultDate=dateField.value;draw()};draw();
 })();
 </script>
 <style>
