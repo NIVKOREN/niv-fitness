@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Niv Fitness — v39 Balanced Strength + Current Weigh-In Date</title>
+<title>Niv Fitness — v40 Weekly Feedback History</title>
 <meta name="theme-color" content="#2b7655">
 <meta name="niv-build" content="v25-20261023-nutrition">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,7 +85,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
 #niv-v2-back:focus-visible{outline:3px solid #f3c74a;outline-offset:3px}
 </style></head>
 <body>
-<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 04.12.2026 • v39 • תאריך שקילה עדכני</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 06.12.2026 • v40 • משובים בדיעבד</div>
 <header><div class="wrap">
 <div class="eyebrow">NIV FITNESS • WEEK 1</div>
 <div class="title">שבוע 1 — מתחילים חזק, אבל חכם</div>
@@ -951,13 +951,13 @@ function closeIndependentFeedback(){
  }
  activeFeedbackCard=null;feedbackOriginalParent=null;feedbackOriginalNext=null;
  feedbackModal.hidden=true;document.body.style.overflow='';
+ $('niv-independent-body').replaceChildren();refreshFeedbackNotice();
  draw();focusDay();
 }
 $('niv-independent-close').onclick=closeIndependentFeedback;
 // Reliable independent feedback: never rely on moving a card that may be absent.
-$('niv-feedback-toggle').onclick=()=>{
+function openFeedbackWeek(w){
  if(!feedbackModal.hidden)return;
- const w=Math.max(1,Math.floor((new Date().setHours(12,0,0,0)-new Date(2026,9,11).getTime())/604800000)+1);
  const storageKey='nivFitness52WeeksV1';
  let feedbackRecords={};try{feedbackRecords=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){}
  const existing=feedbackRecords[w];
@@ -970,12 +970,13 @@ $('niv-feedback-toggle').onclick=()=>{
   summary.innerHTML=`<h2>✅ משוב שבוע ${w} נשמר</h2><p class="ff-warning">זהו המשוב השמור שלך. התשובות אינן נמחקות בפתיחה מחדש.</p>${fields.map(([k,label])=>`<div style="padding:9px 0;border-bottom:1px solid #e4e9e6"><b>${label}</b><div>${safe(labels[k]?.[existing[k]]??existing[k]??'לא דווח')}</div></div>`).join('')}<button type="button" id="niv-feedback-edit" class="ff-btn" style="width:100%;margin-top:16px">✏️ עריכת המשוב השמור</button>`;
   body.appendChild(summary);
   feedbackModal.hidden=false;document.body.style.overflow='hidden';feedbackModal.scrollTop=0;
-  $('niv-feedback-edit').onclick=()=>{feedbackModal.hidden=true;document.body.style.overflow='';window.nivFeedbackEditMode=true;$('niv-feedback-toggle').click();window.nivFeedbackEditMode=false;};
+  $('niv-feedback-edit').onclick=()=>{feedbackModal.hidden=true;document.body.style.overflow='';window.nivFeedbackEditMode=true;openFeedbackWeek(w);window.nivFeedbackEditMode=false;};
   // Edit request: skip summary once and display original form populated from storage.
   if(!window.nivFeedbackEditInstalled){window.nivFeedbackEditInstalled=true;}
   return;
  }
- const selector=$('ff-week');selector.value=String(w);
+ $('niv-independent-body').replaceChildren();
+ const selector=$('ff-week');window.nivEnsureWeeks?.(w+12);selector.value=String(w);
  try{selector.dispatchEvent(new Event('change',{bubbles:true}))}catch(err){console.warn('Weekly view unavailable',err)}
  const content=$('ff-content');
  let card=[...content.children].find(el=>el.querySelector && el.querySelector('#ff-save'));
@@ -1037,7 +1038,26 @@ $('niv-feedback-toggle').onclick=()=>{
    applyFeedbackLock();
  },1000);
 
+}
+function feedbackWeeks(){
+ const now=new Date(), start=new Date(2026,9,11), current=Math.max(1,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,9,11))/604800000)+1);
+ let records={};try{records=JSON.parse(localStorage.getItem('nivFitness52WeeksV1')||'{}')||{}}catch(e){}
+ return Array.from({length:current},(_,i)=>{const w=i+1,first=new Date(2026,9,11+i*7),last=new Date(2026,9,17+i*7,18);return {w,first,last,open:now>=last,saved:!!records[w]?.updated||!!records[w]?.completion}}).reverse();
+}
+function refreshFeedbackNotice(){
+ const pending=feedbackWeeks().filter(x=>x.open&&!x.saved);
+ const b=$('niv-feedback-toggle');if(b)b.textContent=pending.length?'📊 משוב שבועי • '+pending.length+' ממתינים':'📊 משוב שבועי והיסטוריה';
+}
+$('niv-feedback-toggle').onclick=()=>{
+ if(!feedbackModal.hidden)return;
+ const body=$('niv-independent-body');body.replaceChildren();
+ const weeks=feedbackWeeks();
+ const panel=document.createElement('div');panel.className='ff-card';
+ panel.innerHTML='<h2>משובים שבועיים</h2><p>משוב נפתח בשבת ב־18:00 ונשאר זמין ללא הגבלת זמן. בחר שבוע למילוי, צפייה או עריכה.</p>';
+ for(const x of weeks){const b=document.createElement('button');b.type='button';b.className='ff-btn';b.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;text-align:right';b.textContent='שבוע '+x.w+' • '+x.first.toLocaleDateString('he-IL')+'–'+x.last.toLocaleDateString('he-IL')+' • '+(x.saved?'✅ נשמר':x.open?'🟠 ממתין למילוי':'🔒 ייפתח בשבת ב־18:00');b.disabled=!x.open;b.onclick=()=>{feedbackModal.hidden=true;openFeedbackWeek(x.w)};panel.appendChild(b)}
+ body.appendChild(panel);feedbackModal.hidden=false;document.body.style.overflow='hidden';feedbackModal.scrollTop=0;
 };
+refreshFeedbackNotice();setInterval(refreshFeedbackNotice,30000);
 document.getElementById('ff-content').addEventListener('click',e=>{const btn=e.target.closest('.niv-future-guide');if(btn){e.preventDefault();openExerciseGuide(btn.dataset.guideKey,btn.dataset.guidePlan)}});
 const observer=new MutationObserver(()=>{if(!futureWrap.hidden&&future.classList.contains('niv-daily-future'))updateFutureCards(selected%7)});
 observer.observe($('ff-content'),{childList:true});
