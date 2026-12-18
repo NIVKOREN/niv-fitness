@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Niv Fitness — v41 Water and Core</title>
+<title>Niv Fitness — v42 Vacation & Performance</title>
 <meta name="theme-color" content="#2b7655">
 <meta name="niv-build" content="v25-20261023-nutrition">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,9 +83,23 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
 #niv-v2-overlay{padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px))!important;overscroll-behavior:contain}
 #niv-v2-back{position:fixed!important;top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom, 0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2147483010!important;min-height:54px!important;min-width:190px!important;padding:14px 22px!important;border:0!important;border-radius:16px!important;background:#216b49!important;color:#fff!important;font-size:16px!important;font-weight:900!important;box-shadow:0 6px 22px #0003!important;cursor:pointer!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #niv-v2-back:focus-visible{outline:3px solid #f3c74a;outline-offset:3px}
+</style><style id="niv-v42-holiday-style">
+#niv-holiday-trigger{background:#fff0d9!important;color:#704500!important}
+.niv-holiday-banner{background:linear-gradient(120deg,#fff0d6,#fff9e9);border:1px solid #ead3a3;border-radius:14px;padding:15px;line-height:1.65;margin:12px 0;color:#654613}
+.niv-holiday-day > :not(.niv-day-tools):not(.niv-holiday-banner){display:none!important}
+.niv-holiday-day .niv-day-tools > .niv-tool-card:not(:has([data-counter="water"])):not(:has(.niv-nutrition-v25)){display:none!important}
+.niv-holiday-day .niv-missed-box,.niv-holiday-day .niv-session-btn{display:none!important}
+#niv-holiday-overlay[hidden]{display:none!important}
+#niv-holiday-overlay{position:fixed;inset:0;z-index:2147483200;background:#17211dbb;display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+#niv-holiday-sheet{max-height:90dvh;overflow:auto;width:100%;max-width:600px;border-radius:24px 24px 0 0;background:white;padding:24px 20px calc(28px + env(safe-area-inset-bottom))}
+#niv-holiday-sheet label{display:block;font-weight:800;margin:13px 0 6px}
+#niv-holiday-sheet input[type="date"]{width:100%;padding:13px;border:1px solid #c9d6cc;border-radius:12px;font:inherit}
+#niv-holiday-sheet button{padding:13px 16px;border:0;border-radius:12px;font-weight:850;background:#276f4d;color:#fff;margin-top:14px}
+#niv-holiday-sheet button.secondary{background:#edf2ee;color:#2c5440;margin-right:8px}
+#niv-holiday-sheet .niv-holiday-tip{color:#51685b;line-height:1.7;font-size:14px}
 </style></head>
 <body>
-<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 07.12.2026 • v41 • מים וליבה</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:9998;font-size:10px;color:#6b7771;background:#ffffffd9;border:1px solid #dfe6e2;border-radius:8px;padding:4px 7px">גרסה 18.12.2026 • v42 • חופשה ומהירות</div>
 <header><div class="wrap">
 <div class="eyebrow">NIV FITNESS • WEEK 1</div>
 <div class="title">שבוע 1 — מתחילים חזק, אבל חכם</div>
@@ -1456,7 +1470,7 @@ const quality=document.createElement('div');quality.className='niv-nutrition-row
 const reset=document.createElement('button');reset.className='niv-nutrition-reset';reset.textContent='אפס את שלושת דירוגי התזונה';reset.onclick=()=>{localStorage.removeItem(PREFIX+date);syncDaily(date);renderDay(card)};area.append(reset);
 }
 function syncDaily(date){const n=score(get(date));let x={};try{x=JSON.parse(localStorage.getItem(DAILY+date)||'{}')||{}}catch(e){}if(n===null){delete x.nutrition}else{x.nutrition=Math.max(1,Math.min(10,Math.round(n)))}localStorage.setItem(DAILY+date,JSON.stringify(x));if(typeof window.updateWeeklyScore==='function')window.updateWeeklyScore()}
-function renderWeekend(card){const date=dateFor(card);if(!date||new Date(date+'T12:00:00').getDay()!==6)return;const box=card.querySelector('.niv-day-tools');if(!box)return;let area=box.querySelector('.niv-weekend-v25');if(!area){area=document.createElement('div');area.className='niv-tool-card niv-weekend-v25';box.append(area)}const weekStart=new Date(date+'T12:00:00');weekStart.setDate(weekStart.getDate()-6);const key=weekStart.getFullYear()+'-'+String(weekStart.getMonth()+1).padStart(2,'0')+'-'+String(weekStart.getDate()).padStart(2,'0');const state=get('weekend:'+key);area.replaceChildren();const title=document.createElement('h3');title.textContent='📅 איך התנהלתי בתזונה בסוף השבוע?';const desc=document.createElement('p');desc.className='niv-nutrition-note';desc.textContent='דרג את ההתנהלות התזונתית שלך בשישי ובשבת (כמויות, נשנושים ובחירות מזון). זהו מדד משלים למודעות בסוף השבוע. הציון הכולל מציג 80% ממוצע יומי ו־20% מדד סוף שבוע, אך אינו מוסיף או מפחית נקודות אימון.';area.append(title,desc,guideButton('weekend','דירוג התזונה בסוף השבוע'),buttons(Number(state.rating),n=>{put('weekend:'+key,{rating:n});renderWeekend(card)}));const t=document.createElement('div');t.className='niv-nutrition-score';t.textContent=state.rating?`דירוג סוף השבוע: ${state.rating}/10`:'טרם דורג';area.append(t);const reset=document.createElement('button');reset.className='niv-nutrition-reset';reset.textContent='אפס דירוג סוף שבוע';reset.onclick=()=>{localStorage.removeItem(PREFIX+'weekend:'+key);renderWeekend(card)};area.append(reset)}
+function renderWeekend(card){const date=dateFor(card);if(!date||new Date(date+'T12:00:00').getDay()!==6)return;const box=card.querySelector('.niv-day-tools');if(!box)return;let area=box.querySelector('.niv-weekend-v25');if(!area){area=document.createElement('div');area.className='niv-tool-card niv-weekend-v25';box.append(area)}const weekStart=new Date(date+'T12:00:00');weekStart.setDate(weekStart.getDate()-6);const key=weekStart.getFullYear()+'-'+String(weekStart.getMonth()+1).padStart(2,'0')+'-'+String(weekStart.getDate()).padStart(2,'0');const state=get('weekend:'+key);if(area.dataset.lastRating===String(state.rating??''))return;area.dataset.lastRating=String(state.rating??'');area.replaceChildren();const title=document.createElement('h3');title.textContent='📅 איך התנהלתי בתזונה בסוף השבוע?';const desc=document.createElement('p');desc.className='niv-nutrition-note';desc.textContent='דרג את ההתנהלות התזונתית שלך בשישי ובשבת (כמויות, נשנושים ובחירות מזון). זהו מדד משלים למודעות בסוף השבוע. הציון הכולל מציג 80% ממוצע יומי ו־20% מדד סוף שבוע, אך אינו מוסיף או מפחית נקודות אימון.';area.append(title,desc,guideButton('weekend','דירוג התזונה בסוף השבוע'),buttons(Number(state.rating),n=>{put('weekend:'+key,{rating:n});renderWeekend(card)}));const t=document.createElement('div');t.className='niv-nutrition-score';t.textContent=state.rating?`דירוג סוף השבוע: ${state.rating}/10`:'טרם דורג';area.append(t);const reset=document.createElement('button');reset.className='niv-nutrition-reset';reset.textContent='אפס דירוג סוף שבוע';reset.onclick=()=>{localStorage.removeItem(PREFIX+'weekend:'+key);renderWeekend(card)};area.append(reset)}
 function decorate(){document.querySelectorAll('#ff-content .ff-card').forEach(card=>{if(dateFor(card)){if(!card.querySelector('.niv-nutrition-v25'))renderDay(card);renderWeekend(card)}})}
 let scheduled=false;const obs=new MutationObserver(()=>{if(scheduled)return;scheduled=true;setTimeout(()=>{scheduled=false;decorate()},70)});const root=document.getElementById('ff-content');if(root)obs.observe(root,{childList:true,subtree:false});decorate();
 // Show the nutrition breakdown in existing weekly/monthly/all-time statistics without modifying stored workout data.
@@ -1668,7 +1682,7 @@ function decorate(){
  const w=Number(document.getElementById('ff-week')?.value||1);
  document.querySelectorAll('#ff-content > .ff-card[data-niv-day]').forEach(card=>{const d=Number(card.dataset.nivDay),host=card.querySelector('.niv-day-tools .niv-tool-card:has([data-time="morning"])');const iso=card.querySelector('.niv-day-tools')?.dataset.date;if(host&&iso)attach(host,w,d,iso)});
 }
-const root=document.getElementById('ff-content');if(root){const obs=new MutationObserver(()=>decorate());obs.observe(root,{childList:true,subtree:true})}
+const root=document.getElementById('ff-content');if(root){const obs=new MutationObserver(()=>decorate());obs.observe(root,{childList:true,subtree:false})}
 const select=document.getElementById('ff-week');select?.addEventListener('change',()=>setTimeout(decorate,100));
 decorate();
 })();
@@ -1758,7 +1772,7 @@ function decorate(){const root=document.getElementById('ff-content'),sel=documen
  let summary=root.querySelector('.niv-adherence');if(!summary){summary=document.createElement('div');summary.className='niv-adherence';root.querySelector('.ff-card')?.after(summary)}
  let scheduled=0,done=0,partialCount=0,missedCount=0,open=0,rest=0;
  for(let d=0;d<7;d++){const type=kind(w,d),date=weekDate(w,d);if(!type)continue;
-  if(type==='מנוחה'||type==='התאוששות'){rest++;continue}scheduled++;
+  if(type==='מנוחה'||type==='התאוששות'){rest++;continue}if(window.nivIsVacationDate?.(date)){rest++;continue}scheduled++;
   if(partials[date])partialCount++;else if(full(w,d))done++;else if(missed[date])missedCount++;else if(date<=today())open++;
  }
  const rate=scheduled?Math.round(done/scheduled*100):0;
@@ -1766,9 +1780,54 @@ function decorate(){const root=document.getElementById('ff-content'),sel=documen
  if(summary.innerHTML!==html)summary.innerHTML=html;
 }
 let busy=false;const observer=new MutationObserver(()=>{if(busy)return;busy=true;try{decorate()}finally{busy=false}});
-document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('ff-content');if(root){observer.observe(root,{childList:true,subtree:true});decorate()}document.getElementById('ff-week')?.addEventListener('change',()=>setTimeout(decorate,0));});
+document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('ff-content');if(root){observer.observe(root,{childList:true,subtree:false});decorate()}document.getElementById('ff-week')?.addEventListener('change',()=>setTimeout(decorate,0));});
 window.nivMissedWorkoutSummary=()=>get(MISSED);
 window.nivPartialWorkoutSummary=()=>get(PARTIAL);
+})();
+</script>
+<script id="niv-v42-holiday-performance">
+(()=>{'use strict';
+const STORE='nivFitnessVacationV1',DEFAULT={enabled:true,from:'2026-12-20',to:'2026-12-24'};
+function read(){try{const o=JSON.parse(localStorage.getItem(STORE)||'null');return o&&typeof o==='object'?o:DEFAULT}catch{return DEFAULT}}
+function save(x){localStorage.setItem(STORE,JSON.stringify(x));refresh();}
+window.nivIsVacationDate=function(date){const x=read();return !!(x.enabled&&date>=x.from&&date<=x.to)};
+const iso=(w,d)=>{const dt=new Date(2026,9,11+7*(w-1)+d,12);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')};
+const nav=document.querySelector('#niv-daily-nav .niv-nav-row');
+if(!nav)return;
+const button=document.createElement('button');button.type='button';button.id='niv-holiday-trigger';nav.append(button);
+const overlay=document.createElement('div');overlay.id='niv-holiday-overlay';overlay.hidden=true;
+overlay.innerHTML='<div id="niv-holiday-sheet" role="dialog" aria-modal="true"><h2>✈️ מצב חופשה</h2><p class="niv-holiday-tip">בימי החופשה אין חובת אימון, ואין רישום אוטומטי של אימונים שהוחמצו. ימי החופשה לא נספרים במכנה של שיעור השלמת האימונים. אפשר להמשיך לסמן מים ותזונה, ולהוסיף הליכה כאימון אקראי אם תרצה.</p><label><input id="niv-holiday-enabled" type="checkbox"> הפעל מצב חופשה</label><label for="niv-holiday-from">תאריך יציאה</label><input type="date" id="niv-holiday-from"><label for="niv-holiday-to">תאריך חזרה (כולל)</label><input type="date" id="niv-holiday-to"><p class="niv-holiday-tip">התוכנית המקורית והיסטוריית הנתונים נשמרות. החופשה לא מעניקה נקודות אימון ולא מוחקת נקודות קיימות. בחזרה אפשר להמשיך בעומס הקודם, בלי צורך לפצות על אימונים.</p><button type="button" id="niv-holiday-save">💾 שמירת מצב חופשה</button><button type="button" id="niv-holiday-close" class="secondary">סגור</button></div>';
+document.body.append(overlay);
+function close(){overlay.hidden=true;document.body.style.overflow=''}
+button.onclick=()=>{const x=read();document.getElementById('niv-holiday-enabled').checked=!!x.enabled;document.getElementById('niv-holiday-from').value=x.from;document.getElementById('niv-holiday-to').value=x.to;overlay.hidden=false;document.body.style.overflow='hidden'};
+document.getElementById('niv-holiday-close').onclick=close;
+overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+document.getElementById('niv-holiday-save').onclick=()=>{const from=document.getElementById('niv-holiday-from').value,to=document.getElementById('niv-holiday-to').value;if(!from||!to||from>to){alert('יש לבחור טווח תאריכים תקין.');return;}save({enabled:document.getElementById('niv-holiday-enabled').checked,from,to});close()};
+function refresh(){const x=read();button.textContent=x.enabled?'✈️ מצב חופשה פעיל':'✈️ מצב חופשה';
+const w=Number(document.getElementById('ff-week')?.value||1);
+document.querySelectorAll('#ff-content > .ff-card[data-niv-day]').forEach(card=>{
+ const d=Number(card.dataset.nivDay),date=iso(w,d),on=window.nivIsVacationDate(date);
+ card.classList.toggle('niv-holiday-day',on);
+ let banner=card.querySelector('.niv-holiday-banner');
+ if(on){if(!banner){banner=document.createElement('div');banner.className='niv-holiday-banner';card.prepend(banner)}const t='✈️ חופשה • '+new Date(date+'T12:00:00').toLocaleDateString('he-IL')+' — אין אימון חובה היום. אפשר ליהנות מטיולים והליכות, לעקוב אחרי שתייה ותזונה, ולדווח על פעילות רק אם בחרת לבצע אותה.';if(banner.textContent!==t)banner.textContent=t;}
+ else if(banner)banner.remove();
+});
+// This notice is independent of the legacy adherence calculation. The original data stays intact.
+let note=document.getElementById('niv-holiday-week-note');const any=Array.from({length:7},(_,d)=>iso(w,d)).filter(window.nivIsVacationDate);
+if(any.length){if(!note){note=document.createElement('div');note.id='niv-holiday-week-note';note.className='niv-holiday-banner';const root=document.getElementById('ff-content');root?.prepend(note)}note.textContent='✈️ בשבוע הזה יש '+any.length+' ימי חופשה, שאינם נחשבים לאימונים שהוחמצו. המדד השבועי מתייחס רק לימים שאינם בחופשה.';}else note?.remove();
+}
+let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})}
+const root=document.getElementById('ff-content');if(root)new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&n.classList?.contains('ff-card'))||Array.from(r.removedNodes).some(n=>n.nodeType===1&&n.classList?.contains('ff-card'))))schedule()}).observe(root,{childList:true});
+document.getElementById('ff-week')?.addEventListener('change',()=>setTimeout(schedule,0));
+// Immediately update holiday display when navigating from one day to another.
+['niv-prev','niv-next','niv-today'].forEach(id=>document.getElementById(id)?.addEventListener('click',schedule));
+// The original points computation traverses historical storage repeatedly and re-renders the entire reward bank.
+// Coalesce synchronous calls from multiple overlapping handlers to a single paint per frame.
+if(typeof updateWeeklyScore==='function'&&!window.nivV42ScoreBatched){
+ const original=updateWeeklyScore;let queued=false;
+ updateWeeklyScore=function(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;original()})};window.nivV42ScoreBatched=true;
+}
+refresh();
 })();
 </script>
 </body></html>
